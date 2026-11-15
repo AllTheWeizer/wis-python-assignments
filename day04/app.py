@@ -2,7 +2,7 @@
 
 import math
 
-from day03.light_dose import calculate_light_dose
+from day04.light_dose import calculate_light_dose
 from flask import Flask, render_template, request
 
 app = Flask(__name__)

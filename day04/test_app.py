@@ -1,6 +1,6 @@
 import pytest
 
-from day03.light_dose import calculate_light_dose
+from day04.light_dose import calculate_light_dose
 from day04.app import app
 
 
@@ -21,7 +21,7 @@ def test_home_page_displays_calculator(client):
     assert b'name="duration_s"' in response.data
 
 
-def test_valid_submission_displays_day03_calculation(client):
+def test_valid_submission_displays_copied_calculation(client):
     response = client.post(
         "/",
         data={"power_mw": "1", "diameter_um": "200", "duration_s": "2"},

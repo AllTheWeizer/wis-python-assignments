@@ -3,9 +3,11 @@
 ## What it does
 
 This Flask application provides a browser form for calculating average
-irradiance at the face of a circular fiber and light dose. It calls
-`calculate_light_dose` from Day 3 directly, so the calculation is shared
-rather than copied.
+irradiance at the face of a circular fiber and light dose. Day 4 contains
+preserved copies of Day 3's `light_dose.py` computational implementation and
+`experiments.csv` data. The Flask app imports and uses
+`calculate_light_dose` from its local `day04.light_dose` module. Day 3 remains
+unchanged.
 
 Enter optical power in mW, fiber core diameter in µm, and stimulation duration
 in seconds. The results are shown in mW/mm² and mJ/mm². Empty, non-numeric,
@@ -38,6 +40,12 @@ py -3 -m day04.app
 Open <http://127.0.0.1:5000/> in a browser. Enter the three measurements and
 select **Calculate**. The result appears below the form. Stop the server with
 Ctrl+C.
+
+To run the preserved Day 4 command-line version and load its local CSV:
+
+```powershell
+py -3 day04\light_dose.py
+```
 
 ## Tests
 
