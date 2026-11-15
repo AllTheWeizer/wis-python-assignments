@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Optogenetics Light Dose Calculator</title>
+    <style>
+      body { font-family: system-ui, sans-serif; line-height: 1.5; margin: 2rem auto; max-width: 42rem; padding: 0 1rem; }
+      label { display: block; font-weight: 600; margin-top: 1rem; }
+      input { box-sizing: border-box; font: inherit; margin-top: 0.25rem; max-width: 22rem; padding: 0.45rem; width: 100%; }
+      button { font: inherit; margin-top: 1.25rem; padding: 0.5rem 1rem; }
+      .error { color: #a00000; }
+      .result { background: #f1f7f2; margin-top: 1.5rem; padding: 1rem; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Optogenetics Light Dose Calculator</h1>
+      <p>Calculate average irradiance at a circular fiber tip and the light dose.</p>
+
+      {% if errors %}
+      <section class="error" aria-live="polite">
+        <h2>Check your input</h2>
+        <ul>
+          {% for name, message in errors.items() %}
+          <li>{{ message }}</li>
+          {% endfor %}
+        </ul>
+      </section>
+      {% endif %}
+
+      <form method="post">
+        {% for name, label in inputs.items() %}
+        <label for="{{ name }}">{{ label }}</label>
+        <input id="{{ name }}" name="{{ name }}" type="number" step="any"
+               value="{{ values[name] }}" required>
+        {% endfor %}
+        <button type="submit">Calculate</button>
+      </form>
+
+      {% if result %}
+      <section class="result" aria-live="polite">
+        <h2>Results</h2>
+        <p><strong>Irradiance:</strong> {{ "%.2f"|format(result.irradiance) }} mW/mm²</p>
+        <p><strong>Light dose:</strong> {{ "%.2f"|format(result.dose) }} mJ/mm²</p>
+      </section>
+      {% endif %}
+    </main>
+  </body>
+</html>
