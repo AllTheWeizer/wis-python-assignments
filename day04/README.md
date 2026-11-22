@@ -47,10 +47,16 @@ To run the preserved Day 4 command-line version and load its local CSV:
 py -3 day04\light_dose.py
 ```
 
-## Tests
+## Day 5 business-logic tests
 
-Run both assignment test suites from the repository root:
+`test_light_dose_business.py` tests `calculate_light_dose` directly, separately
+from the Flask interface tests. It checks known irradiance and light-dose
+results, zero power and duration, rejection of negative power or duration and
+zero or negative fiber diameter, and the expected scaling with optical power,
+fiber diameter, and duration.
+
+Run all Day 3 and Day 4 tests from the repository root:
 
 ```powershell
-py -3 -m pytest day03\test_light_dose.py day04\test_app.py
+py -3 -m pytest day03\test_light_dose.py day04\test_app.py day04\test_light_dose_business.py
 ```
