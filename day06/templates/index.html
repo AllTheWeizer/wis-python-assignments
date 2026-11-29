@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Optogenetics Stimulation Calculator</title>
+    <style>
+      body { font-family: system-ui, sans-serif; line-height: 1.5; margin: 2rem auto; max-width: 42rem; padding: 0 1rem; }
+      label { display: block; font-weight: 600; margin-top: 1rem; }
+      input { box-sizing: border-box; font: inherit; margin-top: 0.25rem; max-width: 22rem; padding: 0.45rem; width: 100%; }
+      button { font: inherit; margin-top: 1.25rem; padding: 0.5rem 1rem; }
+      .error { color: #a00000; }
+      .result { background: #f1f7f2; margin-top: 1.5rem; padding: 1rem; }
+      .protocols { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+      .protocol { border: 1px solid #ccc; padding: 1rem; }
+      table { border-collapse: collapse; margin-top: 1rem; width: 100%; }
+      th, td { border: 1px solid #bbb; padding: 0.5rem; text-align: left; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Optogenetics Light Dose Calculator</h1>
+      <p>Calculate fiber-tip irradiance and light dose, or compare rectangular-pulse protocols.</p>
+
+      {% if errors %}
+      <section class="error" aria-live="polite">
+        <h2>Check your input</h2>
+        <ul>
+          {% for name, message in errors.items() %}
+          <li>{{ message }}</li>
+          {% endfor %}
+        </ul>
+      </section>
+      {% endif %}
+
+      <form method="post">
+        <h2>Fiber-tip light dose</h2>
+        {% for name, label in inputs.items() %}
+        <label for="{{ name }}">{{ label }}</label>
+        <input id="{{ name }}" name="{{ name }}" type="number" step="any"
+               value="{{ values[name] }}" required>
+        {% endfor %}
+        <button type="submit" name="action" value="light_dose">Calculate light dose</button>
+      </form>
+
+      {% if result %}
+      <section class="result" aria-live="polite">
+        <h2>Results</h2>
+        <p><strong>Irradiance:</strong> {{ "%.2f"|format(result.irradiance) }} mW/mm²</p>
+        <p><strong>Light dose:</strong> {{ "%.2f"|format(result.dose) }} mJ/mm²</p>
+      </section>
+      {% endif %}
+
+      <form method="post">
+        <h2>Compare rectangular-pulse protocols</h2>
+        <div class="protocols">
+          {% for protocol in ("a", "b") %}
+          <fieldset class="protocol">
+            <legend>Protocol {{ protocol|upper }}</legend>
+            {% for field, label, step in protocol_inputs %}
+            {% set name = "protocol_" ~ protocol ~ "_" ~ field %}
+            <label for="{{ name }}">{{ label }}</label>
+            <input id="{{ name }}" name="{{ name }}" type="number" step="{{ step }}"
+                   value="{{ values[name] }}" required>
+            {% endfor %}
+          </fieldset>
+          {% endfor %}
+        </div>
+        <button type="submit" name="action" value="compare">Compare protocols</button>
+      </form>
+
+      {% if comparison %}
+      <section class="result" aria-live="polite">
+        <h2>Protocol comparison</h2>
+        <table>
+          <thead>
+            <tr><th>Measurement</th><th>Protocol A</th><th>Protocol B</th></tr>
+          </thead>
+          <tbody>
+            <tr><th>Peak optical power</th>
+              <td>{{ "%.2f"|format(comparison.protocol_a.power_mw) }} mW</td>
+              <td>{{ "%.2f"|format(comparison.protocol_b.power_mw) }} mW</td></tr>
+            <tr><th>Pulse width</th>
+              <td>{{ "%.2f"|format(comparison.protocol_a.pulse_width_ms) }} ms</td>
+              <td>{{ "%.2f"|format(comparison.protocol_b.pulse_width_ms) }} ms</td></tr>
+            <tr><th>Pulse count</th>
+              <td>{{ comparison.protocol_a.pulse_count }}</td>
+              <td>{{ comparison.protocol_b.pulse_count }}</td></tr>
+            <tr><th>Frequency</th>
+              <td>{{ "%.2f"|format(comparison.protocol_a.frequency_hz) }} Hz</td>
+              <td>{{ "%.2f"|format(comparison.protocol_b.frequency_hz) }} Hz</td></tr>
+            <tr><th>Total light-on time</th>
+              <td>{{ "%.2f"|format(comparison.protocol_a.total_on_time_ms) }} ms</td>
+              <td>{{ "%.2f"|format(comparison.protocol_b.total_on_time_ms) }} ms</td></tr>
+            <tr><th>Total optical energy</th>
+              <td>{{ "%.2f"|format(comparison.protocol_a.total_energy_uj) }} µJ</td>
+              <td>{{ "%.2f"|format(comparison.protocol_b.total_energy_uj) }} µJ</td></tr>
+          </tbody>
+        </table>
+        {% if comparison.protocol_a.power_mw > 0 %}
+        <p>Protocol B uses
+          {{ "%.1f"|format(100 * comparison.protocol_b.power_mw / comparison.protocol_a.power_mw) }}%
+          of A's peak power.
+        </p>
+        {% endif %}
+        <p>Equal total optical energy does not imply equal neural activation.</p>
+      </section>
+      {% endif %}
+    </main>
+  </body>
+</html>
