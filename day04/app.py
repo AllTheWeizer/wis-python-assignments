@@ -1,5 +1,5 @@
 """Flask interface for the Day 3 optogenetics light-dose calculator."""
-
+from __future__ import annotations
 import math
 
 from day04.light_dose import calculate_light_dose
