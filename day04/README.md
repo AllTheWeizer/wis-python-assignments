@@ -37,6 +37,14 @@ From the repository root, start the development server:
 py -3 -m day04.app
 ```
 
+### macOS/Linux
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r day04/requirements.txt
+python -m day04.app
+```
+
 Open <http://127.0.0.1:5000/> in a browser. Enter the three measurements and
 select **Calculate**. The result appears below the form. Stop the server with
 Ctrl+C.
